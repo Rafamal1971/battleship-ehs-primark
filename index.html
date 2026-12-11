@@ -5,141 +5,401 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Battleship EHS | Primark</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;color:#eaf5ff;font-family:Arial,sans-serif;
-background:#009FE3;
- min-height:100vh;
+* {
+  box-sizing: border-box;
 }
-header{text-align:center;padding:25px 12px 12px}
-h1{font-size:clamp(28px,5vw,48px);letter-spacing:3px;margin:5px;color:#d9f4ff;text-shadow:0 0 18px #25bfff}
-.subtitle{color:#8ed8f5;letter-spacing:3px;font-size:13px}
-.radar{
- width:92px;height:92px;border:2px solid #35c7e9;border-radius:50%;
- margin:16px auto;position:relative;overflow:hidden;
- background:repeating-radial-gradient(circle,transparent 0 19px,#247c9b 20px 21px,transparent 22px 30px);
- box-shadow:0 0 20px #159bc477;
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: white;
+  background:
+    radial-gradient(circle at 50% 35%, #0879a8 0%, #063653 45%, #031629 100%);
+  overflow-x: hidden;
 }
-.radar:before{content:"";position:absolute;width:50%;height:50%;left:50%;top:0;
- background:linear-gradient(45deg,#38f5c5aa,transparent);transform-origin:bottom left;
- animation:sweep 3s linear infinite}
-@keyframes sweep{to{transform:rotate(360deg)}}
-main{max-width:1250px;margin:auto;padding:12px}
-.status{
- display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px 0 22px
+
+header {
+  text-align: center;
+  padding: 22px 12px 12px;
 }
-.pill{background:#102e48;border:1px solid #28799b;border-radius:30px;padding:10px 18px;font-size:13px}
-.boards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.team{
- background:linear-gradient(145deg,#102b43dd,#071827ee);
- border:1px solid #34718e;border-radius:16px;padding:16px;
- box-shadow:0 12px 35px #0007;
+
+h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 46px);
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow: 0 0 12px #00d9ff, 0 0 28px #008cff;
 }
-.team.blue{border-top:4px solid #29aaff}
-.team.red{border-top:4px solid #ff5268}
-.team h2{text-align:center;letter-spacing:2px;margin:5px 0 4px}
-.team.blue h2{color:#55bdff}
-.team.red h2{color:#ff7182}
-.team p{text-align:center;color:#9bb8c9;font-size:12px;margin:5px 0 15px}
-.grid{
- display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;
- width:100%;max-width:510px;margin:auto;
+
+.subtitle {
+  margin-top: 8px;
+  color: #bceeff;
+  letter-spacing: 2px;
+  font-size: 13px;
 }
-.cell{
- aspect-ratio:1;background:linear-gradient(145deg,#174a68,#0d304b);
- border:1px solid #34718e;border-radius:3px;position:relative;
- display:flex;align-items:center;justify-content:center;
- color:#b9eaff;font-size:clamp(8px,1.5vw,14px);
+
+.radar {
+  width: 110px;
+  height: 110px;
+  margin: 18px auto;
+  border-radius: 50%;
+  border: 2px solid #21d8ff;
+  background:
+    linear-gradient(90deg, transparent 49%, #21d8ff55 50%, transparent 51%),
+    linear-gradient(0deg, transparent 49%, #21d8ff55 50%, transparent 51%),
+    repeating-radial-gradient(circle, transparent 0 17px, #21d8ff55 18px 19px);
+  box-shadow: 0 0 20px #00bfff88, inset 0 0 20px #00bfff55;
+  position: relative;
+  overflow: hidden;
 }
-.cell.head{background:#17344a;color:#71c9ed;font-weight:bold;border:0}
-.cell.water:after{content:"";width:28%;height:28%;border:2px solid #70d9ff;border-radius:50%;opacity:.8}
-.cell.hit:after{content:"✦";font-size:clamp(12px,2vw,22px);color:#ffdf72;text-shadow:0 0 9px #ff8a00}
-.cell.ship:after{content:"";position:absolute;inset:12%;border-radius:3px;background:linear-gradient(135deg,#9aaab6,#435a6b);border:1px solid #d5e0e7}
-.team.red .cell{background-color:#392333;border-color:#805064}
-.team.red .cell.head{background:#452638;color:#ff9eae}
-.team.red .cell.water:after{border-color:#ff9aab}
-.info{
- margin-top:17px;padding:13px;border-radius:10px;background:#071827;
- border:1px solid #24516b;text-align:center;color:#b9d8e8;font-size:13px
+
+.radar::after {
+  content: "";
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  top: 0;
+  left: 50%;
+  transform-origin: bottom left;
+  background: linear-gradient(45deg, #00ffcc66, transparent 75%);
+  animation: scan 3s linear infinite;
 }
-.question{
- margin:22px auto 10px;max-width:760px;text-align:center;
- padding:20px;background:linear-gradient(120deg,#123b58,#0a2339);
- border:1px solid #3287a8;border-radius:14px
+
+@keyframes scan {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
-.question h3{margin:0 0 8px;color:#7fe0ff;letter-spacing:2px}
-.question p{color:#c6dce9}
-.answers{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.answer{
- border:1px solid #4d9fc0;background:#123d5a;color:white;
- border-radius:9px;padding:12px 28px;font-size:15px;font-weight:bold
+
+main {
+  width: min(1200px, 96%);
+  margin: auto;
+  padding-bottom: 35px;
 }
-.answer:disabled{opacity:.45}
-footer{text-align:center;color:#7296aa;font-size:11px;padding:25px}
-@media(max-width:700px){.boards{grid-template-columns:1fr}.team{padding:10px}.cell{font-size:10px}}
+
+.boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.team {
+  padding: 17px;
+  border-radius: 16px;
+  background: #061c30dd;
+  box-shadow: 0 0 22px #0008;
+  border: 2px solid #ffffff22;
+  min-width: 0;
+}
+
+.team.blue {
+  border-color: #159dff;
+  box-shadow: 0 0 18px #078bff55;
+}
+
+.team.red {
+  border-color: #ff4545;
+  box-shadow: 0 0 18px #ff252555;
+}
+
+.team h2 {
+  text-align: center;
+  margin: 0 0 8px;
+  font-size: clamp(18px, 3vw, 25px);
+  letter-spacing: 2px;
+}
+
+.blue h2 {
+  color: #38baff;
+  text-shadow: 0 0 12px #008cff;
+}
+
+.red h2 {
+  color: #ff6262;
+  text-shadow: 0 0 12px #ff2222;
+}
+
+.team-info {
+  text-align: center;
+  color: #c5eaff;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: 25px repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  max-width: 510px;
+  margin: auto;
+}
+
+.cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: clamp(9px, 1.5vw, 15px);
+  font-weight: bold;
+  user-select: none;
+}
+
+.head {
+  background: transparent;
+  color: #d7f4ff;
+  font-size: clamp(9px, 1.4vw, 13px);
+}
+
+.blue .water {
+  background: linear-gradient(145deg, #0879c9, #064477);
+  border: 1px solid #26aaff;
+  box-shadow: inset 0 0 5px #69caff55;
+}
+
+.red .water {
+  background: linear-gradient(145deg, #c52e36, #72151d);
+  border: 1px solid #ff6a6a;
+  box-shadow: inset 0 0 5px #ffaaaa55;
+}
+
+.water {
+  transition: filter .2s, transform .2s;
+}
+
+.water:hover {
+  filter: brightness(1.4);
+  transform: scale(1.04);
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+  color: #d8f5ff;
+  font-size: 12px;
+}
+
+.stat {
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: #ffffff12;
+  border: 1px solid #ffffff22;
+}
+
+.status {
+  margin: 24px auto 12px;
+  padding: 13px;
+  max-width: 650px;
+  text-align: center;
+  border: 1px solid #20dfff88;
+  border-radius: 10px;
+  background: #002d49bb;
+  color: #8fffe7;
+  font-weight: bold;
+  letter-spacing: 1px;
+  box-shadow: 0 0 15px #00cfff33;
+}
+
+button {
+  display: block;
+  margin: 18px auto 0;
+  padding: 12px 24px;
+  border: 1px solid #38dfff;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0879bd, #03436e);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 12px #00bfff55;
+}
+
+button:hover {
+  filter: brightness(1.2);
+}
+
+@media (max-width: 650px) {
+  .boards {
+    grid-template-columns: 1fr;
+  }
+
+  .team {
+    padding: 12px;
+  }
+
+  .board {
+    max-width: 440px;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
- <div class="subtitle">PRIMARK · ENVIRONMENT, HEALTH & SAFETY</div>
- <h1>BATTLESHIP EHS</h1>
- <div class="radar"></div>
- <div class="subtitle">NAVAL BATTLE · SAFETY MISSION</div>
+  <h1>BATTLESHIP EHS</h1>
+  <div class="subtitle">PRIMARK · SALUD Y SEGURIDAD</div>
+  <div class="radar"></div>
 </header>
+
 <main>
- <div class="status">
-  <div class="pill">⚓ MISIÓN: SEGURIDAD</div>
-  <div class="pill">🔵 EQUIPO AZUL</div>
-  <div class="pill">🔴 EQUIPO ROJO</div>
-  <div class="pill">⏳ PREPARADOS PARA COMBATIR</div>
- </div>
- <section class="boards">
-  <div class="team blue">
-   <h2>🔵 EQUIPO AZUL</h2>
-   <p>FLOTA AZUL · TABLERO DE COMBATE</p>
-   <div class="grid" id="blue"></div>
-   <div class="info">Barcos: pendientes de desplegar · Impactos: 0 · Agua: 0</div>
+
+  <section class="boards">
+
+    <div class="team blue">
+      <h2>⚓ EQUIPO AZUL</h2>
+      <div class="team-info">FLOTA AZUL · TABLERO DE BATALLA</div>
+      <div class="board" id="blue"></div>
+      <div class="stats">
+        <span class="stat" id="blueShips">4 barcos desplegados</span>
+        <span class="stat">Impactos: 0</span>
+        <span class="stat">Agua: 0</span>
+      </div>
+    </div>
+
+    <div class="team red">
+      <h2>⚓ EQUIPO ROJO</h2>
+      <div class="team-info">FLOTA ROJA · TABLERO DE BATALLA</div>
+      <div class="board" id="red"></div>
+      <div class="stats">
+        <span class="stat" id="redShips">4 barcos desplegados</span>
+        <span class="stat">Impactos: 0</span>
+        <span class="stat">Agua: 0</span>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="status" id="status">
+    FLOTAS DESPLEGADAS · 8 BARCOS EN TOTAL
   </div>
-  <div class="team red">
-   <h2>🔴 EQUIPO ROJO</h2>
-   <p>FLOTA ROJA · TABLERO DE COMBATE</p>
-   <div class="grid" id="red"></div>
-   <div class="info">Barcos: pendientes de desplegar · Impactos: 0 · Agua: 0</div>
-  </div>
- </section>
- <section class="question">
-  <h3>📡 CENTRO DE MANDO EHS</h3>
-  <p>El banco de 100 preguntas aprobadas se incorporará en la siguiente fase.</p>
-  <div class="answers">
-   <button class="answer" disabled>RESPUESTA A</button>
-   <button class="answer" disabled>RESPUESTA B</button>
-  </div>
- </section>
+
+  <button onclick="startDeployment()">
+    🔄 VOLVER A DESPLEGAR LAS FLOTAS
+  </button>
+
 </main>
-<footer>PRIMARK · HEALTH & SAFETY · BATTLESHIP EHS</footer>
+
 <script>
-const letters="ABCDEFGHIJ";
-function createBoard(id){
- const board=document.getElementById(id);
- const corner=document.createElement("div");
- corner.className="cell head";board.appendChild(corner);
- for(let c=1;c<=10;c++){
-  const el=document.createElement("div");
-  el.className="cell head";el.textContent=c;board.appendChild(el);
- }
- for(let r=0;r<10;r++){
-  const label=document.createElement("div");
-  label.className="cell head";label.textContent=letters[r];board.appendChild(label);
-  for(let c=0;c<10;c++){
-   const cell=document.createElement("div");
-   cell.className="cell";cell.dataset.row=r;cell.dataset.col=c;
-   board.appendChild(cell);
+const letters = "ABCDEFGHIJ".split("");
+
+// FLOTA DEFINITIVA DE CADA EQUIPO
+const fleetSizes = [5, 4, 3, 2];
+
+function createBoard(id) {
+  const board = document.getElementById(id);
+  board.innerHTML = "";
+
+  // Esquina superior izquierda
+  const corner = document.createElement("div");
+  corner.className = "cell head";
+  board.appendChild(corner);
+
+  // Coordenadas A-J
+  for (const letter of letters) {
+    const cell = document.createElement("div");
+    cell.className = "cell head";
+    cell.textContent = letter;
+    board.appendChild(cell);
   }
- }
+
+  // Filas 1-10 y casillas
+  for (let row = 0; row < 10; row++) {
+    const label = document.createElement("div");
+    label.className = "cell head";
+    label.textContent = row + 1;
+    board.appendChild(label);
+
+    for (let col = 0; col < 10; col++) {
+      const cell = document.createElement("div");
+      cell.className = "cell water";
+      cell.dataset.row = row;
+      cell.dataset.col = col;
+      board.appendChild(cell);
+    }
+  }
 }
-createBoard("blue");
-createBoard("red");
+
+function placeFleet(id) {
+  const board = document.getElementById(id);
+  const occupied = new Set();
+  const ships = [];
+
+  for (const size of fleetSizes) {
+    let placed = false;
+    let attempts = 0;
+
+    while (!placed && attempts < 1000) {
+      attempts++;
+
+      const horizontal = Math.random() < 0.5;
+      const row = Math.floor(Math.random() * 10);
+      const col = Math.floor(Math.random() * 10);
+
+      const positions = [];
+
+      for (let i = 0; i < size; i++) {
+        const r = row + (horizontal ? 0 : i);
+        const c = col + (horizontal ? i : 0);
+
+        if (r >= 10 || c >= 10) break;
+        positions.push(`${r}-${c}`);
+      }
+
+      if (positions.length !== size) continue;
+
+      const overlaps = positions.some(pos => occupied.has(pos));
+
+      if (!overlaps) {
+        positions.forEach(pos => occupied.add(pos));
+        ships.push({
+          size: size,
+          positions: positions,
+          hits: []
+        });
+        placed = true;
+      }
+    }
+
+    if (!placed) {
+      console.error("No se pudo colocar un barco.");
+    }
+  }
+
+  // Las posiciones quedan guardadas, pero ocultas
+  board.dataset.ships = JSON.stringify(ships);
+
+  return ships.length;
+}
+
+function startDeployment() {
+  createBoard("blue");
+  createBoard("red");
+
+  const blueCount = placeFleet("blue");
+  const redCount = placeFleet("red");
+
+  document.getElementById("blueShips").textContent =
+    blueCount + " barcos desplegados";
+
+  document.getElementById("redShips").textContent =
+    redCount + " barcos desplegados";
+
+  document.getElementById("status").textContent =
+    "FLOTAS DESPLEGADAS · " +
+    (blueCount + redCount) +
+    " BARCOS EN TOTAL";
+}
+
+startDeployment();
 </script>
+
 </body>
 </html>
