@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,399 +8,398 @@
 <title>Battleship EHS | Primark</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:Arial,sans-serif;color:white;
+  background:radial-gradient(circle at 50% 35%,#0879a8 0%,#063653 45%,#031629 100%);
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: white;
-  background:
-    radial-gradient(circle at 50% 35%, #0879a8 0%, #063653 45%, #031629 100%);
-  overflow-x: hidden;
+header{text-align:center;padding:20px 10px 8px}
+h1{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:3px;
+text-shadow:0 0 12px #00d9ff,0 0 28px #008cff}
+.subtitle{margin-top:8px;color:#bceeff;letter-spacing:2px;font-size:13px}
+.radar{
+ width:85px;height:85px;margin:14px auto;border-radius:50%;
+ border:2px solid #21d8ff;
+ background:linear-gradient(90deg,transparent 49%,#21d8ff55 50%,transparent 51%),
+ linear-gradient(0deg,transparent 49%,#21d8ff55 50%,transparent 51%),
+ repeating-radial-gradient(circle,transparent 0 13px,#21d8ff55 14px 15px);
+ box-shadow:0 0 20px #00bfff88;position:relative;overflow:hidden
 }
-
-header {
-  text-align: center;
-  padding: 22px 12px 12px;
+.radar:after{
+ content:"";position:absolute;width:50%;height:50%;top:0;left:50%;
+ transform-origin:bottom left;background:linear-gradient(45deg,#00ffcc66,transparent 75%);
+ animation:scan 3s linear infinite
 }
-
-h1 {
-  margin: 0;
-  font-size: clamp(28px, 5vw, 46px);
-  letter-spacing: 3px;
-  color: #fff;
-  text-shadow: 0 0 12px #00d9ff, 0 0 28px #008cff;
+@keyframes scan{to{transform:rotate(360deg)}}
+main{width:min(1200px,96%);margin:auto;padding-bottom:35px}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.team{padding:14px;border-radius:16px;background:#061c30dd;
+border:2px solid #ffffff22;min-width:0;box-shadow:0 0 22px #0008}
+.team.blue{border-color:#159dff}
+.team.red{border-color:#ff4545}
+.team h2{text-align:center;margin:0 0 8px;font-size:clamp(17px,3vw,24px);letter-spacing:2px}
+.blue h2{color:#38baff;text-shadow:0 0 12px #008cff}
+.red h2{color:#ff6262;text-shadow:0 0 12px #ff2222}
+.team-info{text-align:center;color:#c5eaff;font-size:12px;margin-bottom:12px}
+.board{display:grid;grid-template-columns:24px repeat(10,minmax(0,1fr));gap:3px;width:100%;max-width:510px;margin:auto}
+.cell{aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center;
+border-radius:4px;font-size:clamp(9px,1.5vw,15px);font-weight:bold;user-select:none}
+.head{background:transparent;color:#d7f4ff}
+.water{cursor:default;transition:filter .2s,transform .2s}
+.blue .water{background:linear-gradient(145deg,#0879c9,#064477);border:1px solid #26aaff}
+.red .water{background:linear-gradient(145deg,#c52e36,#72151d);border:1px solid #ff6a6a}
+.water.targetable{cursor:pointer;box-shadow:0 0 7px #fff8}
+.water.targetable:hover{filter:brightness(1.5);transform:scale(1.06)}
+.cell.miss{background:#06334b!important;border:1px solid #8bdfff!important;color:#bceeff}
+.cell.hit{background:linear-gradient(135deg,#fff1b0,#ff6b20)!important;
+border:2px solid #fff!important;color:#5a1600;box-shadow:0 0 12px #ff8a00}
+.cell.sunk{background:linear-gradient(135deg,#ff4b32,#720b12)!important;
+border:2px solid #ffd1c9!important;color:white;box-shadow:0 0 14px #ff321f}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:13px;color:#d8f5ff;font-size:11px}
+.stat{padding:7px 9px;border-radius:20px;background:#ffffff12;border:1px solid #ffffff22}
+.panel{max-width:760px;margin:20px auto 0;padding:18px;border:1px solid #20dfff88;
+border-radius:14px;background:#00243ddd;box-shadow:0 0 18px #00cfff33;text-align:center}
+.turn{font-size:20px;font-weight:bold;letter-spacing:1px;margin-bottom:10px}
+.turn.blue-text{color:#55c5ff}
+.turn.red-text{color:#ff7777}
+.timer{font-size:27px;font-weight:bold;color:#ffe66d;margin:8px}
+.question{font-size:18px;line-height:1.4;margin:14px 0}
+.answers{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.answer{
+ min-width:150px;padding:13px 20px;border:1px solid #38dfff;border-radius:9px;
+ background:linear-gradient(135deg,#0879bd,#03436e);color:white;
+ font-size:15px;font-weight:bold;cursor:pointer
 }
-
-.subtitle {
-  margin-top: 8px;
-  color: #bceeff;
-  letter-spacing: 2px;
-  font-size: 13px;
-}
-
-.radar {
-  width: 110px;
-  height: 110px;
-  margin: 18px auto;
-  border-radius: 50%;
-  border: 2px solid #21d8ff;
-  background:
-    linear-gradient(90deg, transparent 49%, #21d8ff55 50%, transparent 51%),
-    linear-gradient(0deg, transparent 49%, #21d8ff55 50%, transparent 51%),
-    repeating-radial-gradient(circle, transparent 0 17px, #21d8ff55 18px 19px);
-  box-shadow: 0 0 20px #00bfff88, inset 0 0 20px #00bfff55;
-  position: relative;
-  overflow: hidden;
-}
-
-.radar::after {
-  content: "";
-  position: absolute;
-  width: 50%;
-  height: 50%;
-  top: 0;
-  left: 50%;
-  transform-origin: bottom left;
-  background: linear-gradient(45deg, #00ffcc66, transparent 75%);
-  animation: scan 3s linear infinite;
-}
-
-@keyframes scan {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-main {
-  width: min(1200px, 96%);
-  margin: auto;
-  padding-bottom: 35px;
-}
-
-.boards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.team {
-  padding: 17px;
-  border-radius: 16px;
-  background: #061c30dd;
-  box-shadow: 0 0 22px #0008;
-  border: 2px solid #ffffff22;
-  min-width: 0;
-}
-
-.team.blue {
-  border-color: #159dff;
-  box-shadow: 0 0 18px #078bff55;
-}
-
-.team.red {
-  border-color: #ff4545;
-  box-shadow: 0 0 18px #ff252555;
-}
-
-.team h2 {
-  text-align: center;
-  margin: 0 0 8px;
-  font-size: clamp(18px, 3vw, 25px);
-  letter-spacing: 2px;
-}
-
-.blue h2 {
-  color: #38baff;
-  text-shadow: 0 0 12px #008cff;
-}
-
-.red h2 {
-  color: #ff6262;
-  text-shadow: 0 0 12px #ff2222;
-}
-
-.team-info {
-  text-align: center;
-  color: #c5eaff;
-  font-size: 13px;
-  margin-bottom: 14px;
-}
-
-.board {
-  display: grid;
-  grid-template-columns: 25px repeat(10, minmax(0, 1fr));
-  gap: 3px;
-  width: 100%;
-  max-width: 510px;
-  margin: auto;
-}
-
-.cell {
-  aspect-ratio: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  font-size: clamp(9px, 1.5vw, 15px);
-  font-weight: bold;
-  user-select: none;
-}
-
-.head {
-  background: transparent;
-  color: #d7f4ff;
-  font-size: clamp(9px, 1.4vw, 13px);
-}
-
-.blue .water {
-  background: linear-gradient(145deg, #0879c9, #064477);
-  border: 1px solid #26aaff;
-  box-shadow: inset 0 0 5px #69caff55;
-}
-
-.red .water {
-  background: linear-gradient(145deg, #c52e36, #72151d);
-  border: 1px solid #ff6a6a;
-  box-shadow: inset 0 0 5px #ffaaaa55;
-}
-
-.water {
-  transition: filter .2s, transform .2s;
-}
-
-.water:hover {
-  filter: brightness(1.4);
-  transform: scale(1.04);
-}
-
-.stats {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 15px;
-  color: #d8f5ff;
-  font-size: 12px;
-}
-
-.stat {
-  padding: 7px 10px;
-  border-radius: 20px;
-  background: #ffffff12;
-  border: 1px solid #ffffff22;
-}
-
-.status {
-  margin: 24px auto 12px;
-  padding: 13px;
-  max-width: 650px;
-  text-align: center;
-  border: 1px solid #20dfff88;
-  border-radius: 10px;
-  background: #002d49bb;
-  color: #8fffe7;
-  font-weight: bold;
-  letter-spacing: 1px;
-  box-shadow: 0 0 15px #00cfff33;
-}
-
-button {
-  display: block;
-  margin: 18px auto 0;
-  padding: 12px 24px;
-  border: 1px solid #38dfff;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #0879bd, #03436e);
-  color: white;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 0 12px #00bfff55;
-}
-
-button:hover {
-  filter: brightness(1.2);
-}
-
-@media (max-width: 650px) {
-  .boards {
-    grid-template-columns: 1fr;
-  }
-
-  .team {
-    padding: 12px;
-  }
-
-  .board {
-    max-width: 440px;
-  }
+.answer:hover:not(:disabled){filter:brightness(1.25)}
+.answer:disabled{opacity:.45;cursor:not-allowed}
+.message{min-height:26px;margin-top:13px;color:#a9f6ff;font-weight:bold}
+.status{margin:14px auto 0;text-align:center;color:#9dffdf;font-size:13px}
+button.reset{display:block;margin:18px auto;padding:11px 22px;border:1px solid #38dfff;
+border-radius:8px;background:#073f63;color:white;font-weight:bold;cursor:pointer}
+@media(max-width:650px){
+ .boards{grid-template-columns:1fr}
+ .team{padding:10px}
+ .board{max-width:440px}
+ .question{font-size:16px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <h1>BATTLESHIP EHS</h1>
-  <div class="subtitle">PRIMARK · SALUD Y SEGURIDAD</div>
-  <div class="radar"></div>
+ <h1>BATTLESHIP EHS</h1>
+ <div class="subtitle">PRIMARK · SALUD Y SEGURIDAD</div>
+ <div class="radar"></div>
 </header>
 
 <main>
-
-  <section class="boards">
-
-    <div class="team blue">
-      <h2>⚓ EQUIPO AZUL</h2>
-      <div class="team-info">FLOTA AZUL · TABLERO DE BATALLA</div>
-      <div class="board" id="blue"></div>
-      <div class="stats">
-        <span class="stat" id="blueShips">4 barcos desplegados</span>
-        <span class="stat">Impactos: 0</span>
-        <span class="stat">Agua: 0</span>
-      </div>
-    </div>
-
-    <div class="team red">
-      <h2>⚓ EQUIPO ROJO</h2>
-      <div class="team-info">FLOTA ROJA · TABLERO DE BATALLA</div>
-      <div class="board" id="red"></div>
-      <div class="stats">
-        <span class="stat" id="redShips">4 barcos desplegados</span>
-        <span class="stat">Impactos: 0</span>
-        <span class="stat">Agua: 0</span>
-      </div>
-    </div>
-
-  </section>
-
-  <div class="status" id="status">
-    FLOTAS DESPLEGADAS · 8 BARCOS EN TOTAL
+ <section class="boards">
+  <div class="team blue">
+   <h2>⚓ EQUIPO AZUL</h2>
+   <div class="team-info">TU FLOTA · PROTÉGELA</div>
+   <div class="board" id="blue"></div>
+   <div class="stats">
+    <span class="stat" id="blueShips">4 barcos</span>
+    <span class="stat" id="blueHits">Impactos recibidos: 0</span>
+   </div>
   </div>
 
-  <button onclick="startDeployment()">
-    🔄 VOLVER A DESPLEGAR LAS FLOTAS
-  </button>
+  <div class="team red">
+   <h2>⚓ EQUIPO ROJO</h2>
+   <div class="team-info">TU FLOTA · PROTÉGELA</div>
+   <div class="board" id="red"></div>
+   <div class="stats">
+    <span class="stat" id="redShips">4 barcos</span>
+    <span class="stat" id="redHits">Impactos recibidos: 0</span>
+   </div>
+  </div>
+ </section>
 
+ <section class="panel">
+  <div class="turn" id="turn">TURNO DEL EQUIPO AZUL</div>
+  <div>Tiempo para responder</div>
+  <div class="timer" id="timer">10</div>
+  <div class="question" id="question">Preparando la batalla...</div>
+  <div class="answers">
+   <button class="answer" id="answerA" onclick="answerQuestion('A')">A</button>
+   <button class="answer" id="answerB" onclick="answerQuestion('B')">B</button>
+  </div>
+  <div class="message" id="message">Responde correctamente para poder disparar.</div>
+  <div class="status" id="status">Hundid la flota rival para ganar.</div>
+ </section>
+
+ <button class="reset" onclick="newGame()">↻ NUEVA PARTIDA</button>
 </main>
 
 <script>
-const letters = "ABCDEFGHIJ".split("");
+const letters="ABCDEFGHIJ".split("");
+const fleetSizes=[5,4,3,2];
 
-// FLOTA DEFINITIVA DE CADA EQUIPO
-const fleetSizes = [5, 4, 3, 2];
+const questions=[
+ {q:"Suena la alarma de evacuación. ¿Qué debemos hacer?",a:"Terminar la tarea.",b:"Seguir el procedimiento y acudir al punto de encuentro.",c:"B"},
+ {q:"Detectamos humo en la tienda. ¿Qué hacemos?",a:"Comunicarlo inmediatamente.",b:"Esperar a ver si desaparece.",c:"A"},
+ {q:"¿Para qué sirve la evaluación de riesgos?",a:"Identificar peligros y establecer medidas preventivas.",b:"Registrar solo los accidentes.",c:"A"},
+ {q:"Una caja bloquea una salida. ¿Qué debemos hacer?",a:"Retirarla de forma segura y comunicarlo.",b:"Dejarla hasta terminar la reposición.",c:"A"},
+ {q:"¿Cómo debemos levantar una caja pesada?",a:"Flexionar las rodillas y mantenerla cerca del cuerpo.",b:"Doblar la espalda y levantarla rápidamente.",c:"A"},
+ {q:"¿Dónde debemos depositar los residuos?",a:"Todos juntos en el mismo contenedor.",b:"En los contenedores correspondientes.",c:"B"},
+ {q:"¿Qué debemos hacer antes de realizar una tarea con instrucciones específicas?",a:"Conocer y seguir las instrucciones.",b:"Hacerlo como resulte más rápido.",c:"A"},
+ {q:"¿Debemos comunicar un incidente aunque nadie haya resultado herido?",a:"No, porque nadie se ha lesionado.",b:"Sí, porque podría haber provocado daños.",c:"B"},
+ {q:"¿Qué debemos hacer si detectamos una situación peligrosa en nuestro puesto?",a:"Comunicarla al responsable.",b:"Continuar trabajando con normalidad.",c:"A"},
+ {q:"¿Qué debemos hacer antes de utilizar un equipo de trabajo?",a:"Utilizarlo directamente.",b:"Comprobar que está en buen estado y seguir sus instrucciones.",c:"B"},
+ {q:"Detectamos un derrame en el suelo. ¿Qué hacemos?",a:"Señalizar y gestionar según procedimiento.",b:"Esperar a limpieza.",c:"A"},
+ {q:"Un mueble tiene una balda inestable.",a:"Seguir utilizándolo.",b:"Dejar de utilizarlo y comunicarlo.",c:"B"},
+ {q:"Antes de utilizar una escalera de mano…",a:"Revisar su estado.",b:"Utilizarla directamente.",c:"A"},
+ {q:"Una caja supera el peso que podemos manejar.",a:"Intentar levantarla.",b:"Pedir ayuda o utilizar medios adecuados.",c:"B"},
+ {q:"Una salida de emergencia está bloqueada.",a:"Comunicarlo y liberar el acceso de forma segura.",b:"Dejarlo para el cierre.",c:"A"},
+ {q:"Detectamos un cable eléctrico deteriorado.",a:"Avisar y evitar su utilización.",b:"Cubrirlo con cinta.",c:"A"},
+ {q:"¿Podemos almacenar productos delante de un extintor?",a:"Sí, temporalmente.",b:"No, debe estar accesible.",c:"B"},
+ {q:"Un compañero sufre una caída. ¿Qué debemos hacer?",a:"Ayudar y activar el procedimiento correspondiente.",b:"Levantarlo rápidamente y continuar trabajando.",c:"A"},
+ {q:"¿Qué debemos hacer si encontramos un producto roto en el suelo?",a:"Dejarlo hasta que termine la tarea.",b:"Señalizar la zona y gestionar su retirada de forma segura.",c:"B"},
+ {q:"¿Qué debemos hacer si observamos una condición insegura durante la reposición?",a:"Comunicarla y actuar para evitar riesgos.",b:"Ignorarla si tenemos prisa.",c:"A"}
+];
 
-function createBoard(id) {
-  const board = document.getElementById(id);
-  board.innerHTML = "";
+let boards={};
+let currentTeam="blue";
+let currentQuestion=null;
+let questionOrder=[];
+let questionIndex=0;
+let timeLeft=10;
+let timerInterval=null;
+let phase="answer";
+let shots=0;
 
-  // Esquina superior izquierda
-  const corner = document.createElement("div");
-  corner.className = "cell head";
-  board.appendChild(corner);
+function createBoard(id){
+ const board=document.getElementById(id);
+ board.innerHTML="";
+ const corner=document.createElement("div");
+ corner.className="cell head";
+ board.appendChild(corner);
 
-  // Coordenadas A-J
-  for (const letter of letters) {
-    const cell = document.createElement("div");
-    cell.className = "cell head";
-    cell.textContent = letter;
-    board.appendChild(cell);
+ letters.forEach(letter=>{
+  const el=document.createElement("div");
+  el.className="cell head";
+  el.textContent=letter;
+  board.appendChild(el);
+ });
+
+ for(let r=0;r<10;r++){
+  const label=document.createElement("div");
+  label.className="cell head";
+  label.textContent=r+1;
+  board.appendChild(label);
+
+  for(let c=0;c<10;c++){
+   const cell=document.createElement("div");
+   cell.className="cell water";
+   cell.dataset.row=r;
+   cell.dataset.col=c;
+   cell.dataset.board=id;
+   cell.addEventListener("click",()=>fire(id,r,c));
+   board.appendChild(cell);
   }
-
-  // Filas 1-10 y casillas
-  for (let row = 0; row < 10; row++) {
-    const label = document.createElement("div");
-    label.className = "cell head";
-    label.textContent = row + 1;
-    board.appendChild(label);
-
-    for (let col = 0; col < 10; col++) {
-      const cell = document.createElement("div");
-      cell.className = "cell water";
-      cell.dataset.row = row;
-      cell.dataset.col = col;
-      board.appendChild(cell);
-    }
-  }
+ }
 }
 
-function placeFleet(id) {
-  const board = document.getElementById(id);
-  const occupied = new Set();
-  const ships = [];
-
-  for (const size of fleetSizes) {
-    let placed = false;
-    let attempts = 0;
-
-    while (!placed && attempts < 1000) {
-      attempts++;
-
-      const horizontal = Math.random() < 0.5;
-      const row = Math.floor(Math.random() * 10);
-      const col = Math.floor(Math.random() * 10);
-
-      const positions = [];
-
-      for (let i = 0; i < size; i++) {
-        const r = row + (horizontal ? 0 : i);
-        const c = col + (horizontal ? i : 0);
-
-        if (r >= 10 || c >= 10) break;
-        positions.push(`${r}-${c}`);
-      }
-
-      if (positions.length !== size) continue;
-
-      const overlaps = positions.some(pos => occupied.has(pos));
-
-      if (!overlaps) {
-        positions.forEach(pos => occupied.add(pos));
-        ships.push({
-          size: size,
-          positions: positions,
-          hits: []
-        });
-        placed = true;
-      }
-    }
-
-    if (!placed) {
-      console.error("No se pudo colocar un barco.");
-    }
+function deployFleet(id){
+ const occupied=new Set();
+ const ships=[];
+ fleetSizes.forEach(size=>{
+  let placed=false;
+  while(!placed){
+   const horizontal=Math.random()<0.5;
+   const row=Math.floor(Math.random()*10);
+   const col=Math.floor(Math.random()*10);
+   const positions=[];
+   for(let i=0;i<size;i++){
+    const r=row+(horizontal?0:i);
+    const c=col+(horizontal?i:0);
+    if(r>=10||c>=10)break;
+    positions.push(`${r}-${c}`);
+   }
+   if(positions.length!==size)continue;
+   if(positions.some(p=>occupied.has(p)))continue;
+   positions.forEach(p=>occupied.add(p));
+   ships.push({positions,hits:[]});
+   placed=true;
   }
-
-  // Las posiciones quedan guardadas, pero ocultas
-  board.dataset.ships = JSON.stringify(ships);
-
-  return ships.length;
+ });
+ boards[id]={ships,shots:new Set()};
 }
 
-function startDeployment() {
-  createBoard("blue");
-  createBoard("red");
-
-  const blueCount = placeFleet("blue");
-  const redCount = placeFleet("red");
-
-  document.getElementById("blueShips").textContent =
-    blueCount + " barcos desplegados";
-
-  document.getElementById("redShips").textContent =
-    redCount + " barcos desplegados";
-
-  document.getElementById("status").textContent =
-    "FLOTAS DESPLEGADAS · " +
-    (blueCount + redCount) +
-    " BARCOS EN TOTAL";
+function shuffleQuestions(){
+ questionOrder=questions.map((_,i)=>i);
+ for(let i=questionOrder.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [questionOrder[i],questionOrder[j]]=[questionOrder[j],questionOrder[i]];
+ }
+ questionIndex=0;
 }
 
-startDeployment();
+function nextQuestion(){
+ if(questionIndex>=questionOrder.length)shuffleQuestions();
+ currentQuestion=questions[questionOrder[questionIndex++]];
+ document.getElementById("question").textContent=currentQuestion.q;
+ document.getElementById("answerA").textContent="A · "+currentQuestion.a;
+ document.getElementById("answerB").textContent="B · "+currentQuestion.b;
+ document.getElementById("answerA").disabled=false;
+ document.getElementById("answerB").disabled=false;
+ document.getElementById("message").textContent="Responde correctamente para poder disparar.";
+ phase="answer";
+ startTimer();
+}
+
+function startTimer(){
+ clearInterval(timerInterval);
+ timeLeft=10;
+ document.getElementById("timer").textContent=timeLeft;
+ timerInterval=setInterval(()=>{
+  timeLeft--;
+  document.getElementById("timer").textContent=timeLeft;
+  if(timeLeft<=0){
+   clearInterval(timerInterval);
+   document.getElementById("message").textContent="¡Tiempo agotado! Pierdes el turno.";
+   disableAnswers();
+   setTimeout(switchTurn,1300);
+  }
+ },1000);
+}
+
+function disableAnswers(){
+ document.getElementById("answerA").disabled=true;
+ document.getElementById("answerB").disabled=true;
+}
+
+function answerQuestion(answer){
+ if(phase!=="answer")return;
+ clearInterval(timerInterval);
+ disableAnswers();
+
+ if(answer===currentQuestion.c){
+  phase="shot";
+  document.getElementById("message").textContent=
+   "¡Respuesta correcta! Elige una casilla del tablero rival.";
+  document.getElementById("timer").textContent="¡DISPARA!";
+  highlightTargets();
+ }else{
+  document.getElementById("message").textContent=
+   "Respuesta incorrecta. Pierdes el turno.";
+  setTimeout(switchTurn,1400);
+ }
+}
+
+function highlightTargets(){
+ const target=currentTeam==="blue"?"red":"blue";
+ document.querySelectorAll(`#${target} .water`).forEach(cell=>{
+  const key=`${cell.dataset.row}-${cell.dataset.col}`;
+  if(!boards[target].shots.has(key))cell.classList.add("targetable");
+ });
+}
+
+function fire(boardId,row,col){
+ if(phase!=="shot")return;
+ const target=currentTeam==="blue"?"red":"blue";
+ if(boardId!==target)return;
+
+ const key=`${row}-${col}`;
+ const data=boards[boardId];
+ if(data.shots.has(key))return;
+
+ data.shots.add(key);
+ shots++;
+
+ const cell=document.querySelector(
+  `#${boardId} .water[data-row="${row}"][data-col="${col}"]`
+ );
+ cell.classList.remove("targetable");
+
+ let hitShip=null;
+ data.ships.forEach(ship=>{
+  if(ship.positions.includes(key)){
+   hitShip=ship;
+   ship.hits.push(key);
+  }
+ });
+
+ if(hitShip){
+  cell.classList.add("hit");
+  cell.textContent="✦";
+  if(hitShip.hits.length===hitShip.positions.length){
+   hitShip.positions.forEach(pos=>{
+    const [r,c]=pos.split("-").map(Number);
+    const sunkCell=document.querySelector(
+     `#${boardId} .water[data-row="${r}"][data-col="${c}"]`
+    );
+    sunkCell.classList.remove("hit");
+    sunkCell.classList.add("sunk");
+    sunkCell.textContent="✹";
+   });
+   document.getElementById("message").textContent="¡BARCO HUNDIDO!";
+  }else{
+   document.getElementById("message").textContent="¡IMPACTO! Has alcanzado un barco.";
+  }
+ }else{
+  cell.classList.add("miss");
+  cell.textContent="•";
+  document.getElementById("message").textContent="¡AGUA! No había ningún barco.";
+ }
+
+ updateStats();
+
+ if(data.ships.every(ship=>ship.hits.length===ship.positions.length)){
+  clearInterval(timerInterval);
+  phase="finished";
+  document.getElementById("turn").textContent=
+   "🏆 ¡GANA EL EQUIPO "+(currentTeam==="blue"?"AZUL":"ROJO")+"!";
+  document.getElementById("question").textContent="¡La flota enemiga ha sido hundida!";
+  document.getElementById("message").textContent="¡Enhorabuena, victoria!";
+  document.getElementById("status").textContent="PARTIDA FINALIZADA · "+shots+" disparos realizados";
+  return;
+ }
+
+ setTimeout(switchTurn,1500);
+}
+
+function updateStats(){
+ ["blue","red"].forEach(id=>{
+  const data=boards[id];
+  const hits=data.ships.reduce((n,s)=>n+s.hits.length,0);
+  const sunk=data.ships.filter(s=>s.hits.length===s.positions.length).length;
+  document.getElementById(id+"Ships").textContent=
+   (4-sunk)+" barcos sin hundir";
+  document.getElementById(id+"Hits").textContent=
+   "Impactos recibidos: "+hits;
+ });
+}
+
+function switchTurn(){
+ if(phase==="finished")return;
+ document.querySelectorAll(".targetable").forEach(el=>el.classList.remove("targetable"));
+ currentTeam=currentTeam==="blue"?"red":"blue";
+ const turn=document.getElementById("turn");
+ turn.textContent="TURNO DEL EQUIPO "+(currentTeam==="blue"?"AZUL":"ROJO");
+ turn.className="turn "+(currentTeam==="blue"?"blue-text":"red-text");
+ nextQuestion();
+}
+
+function newGame(){
+ clearInterval(timerInterval);
+ currentTeam="blue";
+ phase="answer";
+ shots=0;
+ boards={};
+ createBoard("blue");
+ createBoard("red");
+ deployFleet("blue");
+ deployFleet("red");
+ shuffleQuestions();
+ document.getElementById("turn").textContent="TURNO DEL EQUIPO AZUL";
+ document.getElementById("turn").className="turn blue-text";
+ document.getElementById("status").textContent="Hundid la flota rival para ganar.";
+ updateStats();
+ nextQuestion();
+}
+
+newGame();
 </script>
-
 </body>
 </html>
