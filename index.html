@@ -323,7 +323,7 @@ function fire(boardId,row,col){
 
  if(hitShip){
   cell.classList.add("hit");
-  cell.textContent="✦";
+ cell.textContent="◆";
   if(hitShip.hits.length===hitShip.positions.length){
    hitShip.positions.forEach(pos=>{
     const [r,c]=pos.split("-").map(Number);
@@ -332,7 +332,7 @@ function fire(boardId,row,col){
     );
     sunkCell.classList.remove("hit");
     sunkCell.classList.add("sunk");
-    sunkCell.textContent="✹";
+    sunkCell.textContent="◆";
    });
    document.getElementById("message").textContent="¡BARCO HUNDIDO!";
   }else{
