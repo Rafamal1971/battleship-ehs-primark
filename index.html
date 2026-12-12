@@ -403,6 +403,65 @@ function newGame(){
  nextQuestion();
 }
 
+document.getElementById("answerA").addEventListener("click",()=>{
+ if(!audioCtx){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ }
+});
+
+document.getElementById("answerB").addEventListener("click",()=>{
+ if(!audioCtx){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ }
+});
+let audioCtx;
+
+function playSound(type){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+
+    if(type === "water"){
+      const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.4, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+
+      const noise = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      noise.buffer = buffer;
+      filter.type = "lowpass";
+      filter.frequency.value = 900;
+      gain.gain.setValueAtTime(0.35,now);
+      gain.gain.exponentialRampToValueAtTime(0.001,now+0.4);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    }else{
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(type === "sunk" ? 180 : 420,now);
+      osc.frequency.exponentialRampToValueAtTime(55,now+0.35);
+
+      gain.gain.setValueAtTime(0.4,now);
+      gain.gain.exponentialRampToValueAtTime(0.001,now+0.4);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now+0.4);
+    }
+  }catch(e){
+    console.log("Audio no disponible",e);
+  }
+}
 newGame();
 </script>
 </body>
