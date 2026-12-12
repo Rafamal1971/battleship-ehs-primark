@@ -325,6 +325,7 @@ function fire(boardId,row,col){
   cell.classList.add("hit");
  cell.textContent="◆";
   if(hitShip.hits.length===hitShip.positions.length){
+   playSound("sunk"); 
    hitShip.positions.forEach(pos=>{
     const [r,c]=pos.split("-").map(Number);
     const sunkCell=document.querySelector(
@@ -336,10 +337,12 @@ function fire(boardId,row,col){
    });
    document.getElementById("message").textContent="¡BARCO HUNDIDO!";
   }else{
+    playSound("hit");
    document.getElementById("message").textContent="¡IMPACTO! Has alcanzado un barco.";
   }
  }else{
   cell.classList.add("miss");
+   playSound("water");
   cell.textContent="•";
   document.getElementById("message").textContent="¡AGUA! No había ningún barco.";
  }
