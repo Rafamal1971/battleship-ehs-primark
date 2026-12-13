@@ -344,7 +344,7 @@ function fire(boardId,row,col){
   }
  }else{
   cell.classList.add("miss");
-   playSound("water");
+  playSound("sunk");
   cell.textContent="•";
   document.getElementById("message").textContent="¡AGUA! No había ningún barco.";
  }
