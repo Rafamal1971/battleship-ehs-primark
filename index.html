@@ -344,7 +344,7 @@ function fire(boardId,row,col){
   }
  }else{
   cell.classList.add("miss");
-  playSound("sunk");
+  playSound("water");
   cell.textContent="•";
   document.getElementById("message").textContent="¡AGUA! No había ningún barco.";
  }
@@ -426,24 +426,31 @@ function playSound(type){
     const now = audioCtx.currentTime;
 
     if(type === "water"){
-      const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.4, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+     if(type === "water"){
+  const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.8, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
 
-      const noise = audioCtx.createBufferSource();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
+  for(let i=0;i<data.length;i++){
+    data[i] = (Math.random()*2-1) * (1-i/data.length);
+  }
 
-      noise.buffer = buffer;
-      filter.type = "lowpass";
-      filter.frequency.value = 900;
-      gain.gain.setValueAtTime(0.35,now);
-      gain.gain.exponentialRampToValueAtTime(0.001,now+0.4);
+  const noise = audioCtx.createBufferSource();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
 
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      noise.start(now);
+  noise.buffer = buffer;
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1200,now);
+  filter.frequency.exponentialRampToValueAtTime(180,now+0.8);
+
+  gain.gain.setValueAtTime(0.7,now);
+  gain.gain.exponentialRampToValueAtTime(0.001,now+0.8);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start(now);
+}
     }else{
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
