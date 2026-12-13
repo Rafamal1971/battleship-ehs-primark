@@ -303,9 +303,12 @@ function fire(boardId,row,col){
 
  const key=`${row}-${col}`;
  const data=boards[boardId];
- if(data.shots.has(key))return;
+  if(data.shots.has(key))return;
 
- data.shots.add(key);
+  phase="transition";
+  document.querySelectorAll(".targetable").forEach(el=>el.classList.remove("targetable"));
+
+  data.shots.add(key);
  shots++;
 
  const cell=document.querySelector(
