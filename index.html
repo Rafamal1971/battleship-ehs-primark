@@ -362,7 +362,7 @@ function startTimer(){
   document.getElementById("timer").textContent=timeLeft;
   if(timeLeft<=0){
    clearInterval(timerInterval);
-   document.getElementById("message").textContent="¡Tiempo agotado! Pierdes el turno.";
+   document.getElementById("message").textContent=""Respuesta incorrecta. Pierdes el turno.";
    disableAnswers();
    setTimeout(switchTurn,1300);
   }
@@ -600,8 +600,8 @@ function playSound(type){
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(220,now);
-      osc.frequency.exponentialRampToValueAtTime(35,now+1.1);
+      osc.frequency.setValueAtTime(140,now);
+osc.frequency.exponentialRampToValueAtTime(25,now+1.1);
       gain.gain.setValueAtTime(0.5,now);
       gain.gain.exponentialRampToValueAtTime(0.001,now+1.1);
       osc.connect(gain);
