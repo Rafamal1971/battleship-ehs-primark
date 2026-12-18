@@ -385,12 +385,14 @@ function answerQuestion(answer){
  disableAnswers();
 
  if(answer===currentQuestion.c){
+   playSound("correct");  
   phase="shot";
   document.getElementById("message").textContent=
    "¡Respuesta correcta! Elige una casilla del tablero rival.";
   document.getElementById("timer").textContent="¡DISPARA!";
   highlightTargets();
  }else{
+ playSound("wrong");
   document.getElementById("message").textContent=
    "Respuesta incorrecta. Pierdes el turno.";
   setTimeout(switchTurn,1400);
@@ -472,9 +474,15 @@ function fire(boardId,row,col){
   return;
  }
 
- setTimeout(switchTurn,1500);
+if(hitShip){
+  setTimeout(()=>{
+    phase="question";
+    nextQuestion();
+  },1500);
+}else{
+  setTimeout(switchTurn,1500);
 }
-
+}
 function updateStats(){
  ["blue","red"].forEach(id=>{
   const data=boards[id];
@@ -528,6 +536,7 @@ document.getElementById("answerB").addEventListener("click",()=>{
 });
 let audioCtx;
 
+
 function playSound(type){
   try{
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -535,53 +544,71 @@ function playSound(type){
 
     const now = audioCtx.currentTime;
 
-   if(type === "water"){
-  for(let i=0;i<4;i++){
-    const osc=audioCtx.createOscillator();
-    const gain=audioCtx.createGain();
-    const start=now+i*0.09;
+    if(type === "correct"){
+      [523,659,784].forEach((freq,i)=>{
+        const osc=audioCtx.createOscillator();
+        const gain=audioCtx.createGain();
+        osc.type="sine";
+        osc.frequency.setValueAtTime(freq,now+i*0.12);
+        gain.gain.setValueAtTime(0.001,now+i*0.12);
+        gain.gain.linearRampToValueAtTime(0.25,now+i*0.12+0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001,now+i*0.12+0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now+i*0.12);
+        osc.stop(now+i*0.12+0.26);
+      });
+    }else if(type === "wrong"){
+      const osc=audioCtx.createOscillator();
+      const gain=audioCtx.createGain();
+      osc.type="sawtooth";
+      osc.frequency.setValueAtTime(180,now);
+      osc.frequency.exponentialRampToValueAtTime(65,now+0.45);
+      gain.gain.setValueAtTime(0.3,now);
+      gain.gain.exponentialRampToValueAtTime(0.001,now+0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now+0.45);
+    }else if(type === "water"){
+      for(let i=0;i<4;i++){
+        const osc=audioCtx.createOscillator();
+        const gain=audioCtx.createGain();
+        const start=now+i*0.09;
+        osc.type="sine";
+        osc.frequency.setValueAtTime(650-i*90,start);
+        osc.frequency.exponentialRampToValueAtTime(180,start+0.16);
+        gain.gain.setValueAtTime(0.001,start);
+        gain.gain.linearRampToValueAtTime(0.22,start+0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001,start+0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start+0.19);
+      }
 
-    osc.type="sine";
-    osc.frequency.setValueAtTime(650-i*90,start);
-    osc.frequency.exponentialRampToValueAtTime(180,start+0.16);
+      const noise = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      noise.buffer = buffer;
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1200,now);
+      filter.frequency.exponentialRampToValueAtTime(180,now+0.8);
+      gain.gain.setValueAtTime(0.7,now);
+      gain.gain.exponentialRampToValueAtTime(0.001,now+0.8);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
 
-    gain.gain.setValueAtTime(0.001,start);
-    gain.gain.linearRampToValueAtTime(0.22,start+0.025);
-    gain.gain.exponentialRampToValueAtTime(0.001,start+0.18);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(start);
-    osc.stop(start+0.19);
-  }
-
-  const noise = audioCtx.createBufferSource();
-  const filter = audioCtx.createBiquadFilter();
-  const gain = audioCtx.createGain();
-
-  noise.buffer = buffer;
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(1200,now);
-  filter.frequency.exponentialRampToValueAtTime(180,now+0.8);
-
-  gain.gain.setValueAtTime(0.7,now);
-  gain.gain.exponentialRampToValueAtTime(0.001,now+0.8);
-
-  noise.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-    noise.start(now);
-       }else if(type === "sunk"){
+    }else if(type === "sunk"){
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-
       osc.type = "sawtooth";
       osc.frequency.setValueAtTime(220,now);
       osc.frequency.exponentialRampToValueAtTime(35,now+1.1);
-
       gain.gain.setValueAtTime(0.5,now);
       gain.gain.exponentialRampToValueAtTime(0.001,now+1.1);
-
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
@@ -590,24 +617,21 @@ function playSound(type){
     }else{
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-
       osc.type = "triangle";
       osc.frequency.setValueAtTime(420,now);
       osc.frequency.exponentialRampToValueAtTime(55,now+0.35);
-
       gain.gain.setValueAtTime(0.4,now);
       gain.gain.exponentialRampToValueAtTime(0.001,now+0.4);
-
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now+0.4);
     }
-    }
   }catch(e){
     console.log("Audio no disponible",e);
   }
 }
+
 newGame();
 </script>
 </body>
