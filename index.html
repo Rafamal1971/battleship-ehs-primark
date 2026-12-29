@@ -506,7 +506,7 @@ function showShipParts(boardId,ship){
    playSound("victory");
 showVictoryFireworks();
   document.getElementById("turn").textContent=
-   "🏆 ¡GANA EL EQUIPO "+(currentTeam==="blue"?"AZUL":"ROJO")+"!";
+   "🏆 ¡GANA EL EQUIPO "+(currentTeam==="blue"?"AZUL":"VERDE")+"!";
   document.getElementById("question").textContent="¡La flota enemiga ha sido hundida!";
   document.getElementById("message").textContent="¡Enhorabuena, victoria!";
   document.getElementById("status").textContent="PARTIDA FINALIZADA · "+shots+" disparos realizados";
@@ -539,7 +539,7 @@ function switchTurn(){
  document.querySelectorAll(".targetable").forEach(el=>el.classList.remove("targetable"));
  currentTeam=currentTeam==="blue"?"red":"blue";
  const turn=document.getElementById("turn");
- turn.textContent="TURNO DEL EQUIPO "+(currentTeam==="blue"?"AZUL":"ROJO");
+ turn.textContent="TURNO DEL EQUIPO "+(currentTeam==="blue"?"AZUL":"VERDE");
  turn.className="turn "+(currentTeam==="blue"?"blue-text":"red-text");
  nextQuestion();
 }
