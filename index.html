@@ -405,7 +405,7 @@ function highlightTargets(){
 function showShipParts(boardId,ship){
  const size=ship.positions.length;
  const orientation=ship.horizontal?"h":"v";
- const image=`barcos/${orientation}${size}_stage0.png`;
+ const image=`Barcos/${orientation}${size}_stage0.png`;
 
  const cells=ship.positions.map(pos=>{
   const [r,c]=pos.split("-").map(Number);
