@@ -467,10 +467,10 @@ function showShipParts(boardId,ship){
    ship.hits.push(key);
   }
  });
-     if(hitShip)showShipParts(boardId,hitShip);
-
+    
  if(hitShip){
   cell.classList.add("hit");
+   if(hitShip)showShipParts(boardId,hitShip);
    if(hitShip.hits.length===hitShip.positions.length){
    playSound("sunk"); 
    hitShip.positions.forEach(pos=>{
