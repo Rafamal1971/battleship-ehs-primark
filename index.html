@@ -471,8 +471,7 @@ function showShipParts(boardId,ship){
 
  if(hitShip){
   cell.classList.add("hit");
- cell.textContent="◆";
-  if(hitShip.hits.length===hitShip.positions.length){
+   if(hitShip.hits.length===hitShip.positions.length){
    playSound("sunk"); 
    hitShip.positions.forEach(pos=>{
     const [r,c]=pos.split("-").map(Number);
@@ -481,8 +480,7 @@ function showShipParts(boardId,ship){
     );
     sunkCell.classList.remove("hit");
     sunkCell.classList.add("sunk");
-    sunkCell.textContent="◆";
-   });
+       });
    document.getElementById("message").textContent="¡BARCO HUNDIDO!";
   }else{
     playSound("hit");
