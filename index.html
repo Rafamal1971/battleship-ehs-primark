@@ -322,7 +322,22 @@ function deployFleet(id){
     positions.push(`${r}-${c}`);
    }
    if(positions.length!==size)continue;
-   if(positions.some(p=>occupied.has(p)))continue;
+  let tooClose=false;
+
+for(const p of positions){
+ const [r,c]=p.split("-").map(Number);
+
+ for(let dr=-1;dr<=1;dr++){
+  for(let dc=-1;dc<=1;dc++){
+   const neighbor=`${r+dr}-${c+dc}`;
+   if(occupied.has(neighbor)){
+    tooClose=true;
+   }
+  }
+ }
+}
+
+if(tooClose)continue;
    positions.forEach(p=>occupied.add(p));
    ships.push({positions,hits:[],horizontal});
    placed=true;
