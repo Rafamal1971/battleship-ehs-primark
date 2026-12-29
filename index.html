@@ -362,7 +362,7 @@ function startTimer(){
   document.getElementById("timer").textContent=timeLeft;
   if(timeLeft<=0){
    clearInterval(timerInterval);
-   document.getElementById("message").textContent=""Respuesta incorrecta. Pierdes el turno.";
+   document.getElementById("message").textContent="Respuesta incorrecta. Pierdes el turno.";
    disableAnswers();
    setTimeout(switchTurn,1300);
   }
