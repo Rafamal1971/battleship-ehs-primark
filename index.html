@@ -497,6 +497,8 @@ function showShipParts(boardId,ship){
  if(data.ships.every(ship=>ship.hits.length===ship.positions.length)){
   clearInterval(timerInterval);
   phase="finished";
+   playSound("victory");
+showVictoryFireworks();
   document.getElementById("turn").textContent=
    "🏆 ¡GANA EL EQUIPO "+(currentTeam==="blue"?"AZUL":"ROJO")+"!";
   document.getElementById("question").textContent="¡La flota enemiga ha sido hundida!";
@@ -645,7 +647,36 @@ osc.frequency.exponentialRampToValueAtTime(25,now+1.1);
       osc.start(now);
       osc.stop(now+1.1);
 
-    }else{
+   }else if(type === "victory"){
+  [523,659,784,1047,1319].forEach((freq,i)=>{
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    const start=now+i*0.16;
+    osc.type="triangle";
+    osc.frequency.setValueAtTime(freq,start);
+    gain.gain.setValueAtTime(0.001,start);
+    gain.gain.linearRampToValueAtTime(0.35,start+0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001,start+0.45);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start+0.46);
+  });
+  for(let i=0;i<6;i++){
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    const start=now+0.9+i*0.18;
+    osc.type="square";
+    osc.frequency.setValueAtTime(1100,start);
+    osc.frequency.exponentialRampToValueAtTime(250,start+0.12);
+    gain.gain.setValueAtTime(0.18,start);
+    gain.gain.exponentialRampToValueAtTime(0.001,start+0.14);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start+0.15);
+  }
+}else{
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
@@ -662,7 +693,30 @@ osc.frequency.exponentialRampToValueAtTime(25,now+1.1);
     console.log("Audio no disponible",e);
   }
 }
+function showVictoryFireworks(){
+ const layer=document.createElement("div");
+ layer.style.cssText="position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden;";
+ document.body.appendChild(layer);
 
+ const positions=[
+  [10,15],[50,10],[85,18],[25,45],[70,48],
+  [45,75],[90,75],[15,85],[60,30]
+ ];
+
+ positions.forEach((pos,i)=>{
+  const spark=document.createElement("div");
+  spark.textContent=i%2===0?"🎆":"🎇";
+  spark.style.cssText=`position:absolute;left:${pos[0]}%;top:${pos[1]}%;font-size:65px;`;
+  layer.appendChild(spark);
+  spark.animate([
+   {transform:"scale(0.1) rotate(0deg)",opacity:0},
+   {transform:"scale(1.5) rotate(25deg)",opacity:1,offset:0.5},
+   {transform:"scale(0.7) rotate(50deg)",opacity:0}
+  ],{duration:2600,delay:i*100});
+ });
+
+ setTimeout(()=>layer.remove(),3500);
+}
 newGame();
 </script>
 </body>
