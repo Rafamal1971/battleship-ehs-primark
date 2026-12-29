@@ -41,7 +41,7 @@ border:2px solid #ffffff22;min-width:0;box-shadow:0 0 22px #0008}
 .blue h2{color:#38baff;text-shadow:0 0 12px #008cff}
 .red h2{color:#ff6262;text-shadow:0 0 12px #ff2222}
 .team-info{text-align:center;color:#c5eaff;font-size:12px;margin-bottom:12px}
-.board{display:grid;grid-template-columns:24px repeat(10,minmax(0,1fr));gap:3px;width:100%;max-width:510px;margin:auto}
+.board{position:relative;display:grid;grid-template-columns:24px repeat(10,minmax(0,1fr));gap:3px;width:100%;max-width:510px;margin:auto}
 .cell{aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center;
 border-radius:4px;font-size:clamp(9px,1.5vw,15px);font-weight:bold;user-select:none}
 .head{background:transparent;color:#d7f4ff}
@@ -324,7 +324,7 @@ function deployFleet(id){
    if(positions.length!==size)continue;
    if(positions.some(p=>occupied.has(p)))continue;
    positions.forEach(p=>occupied.add(p));
-   ships.push({positions,hits:[]});
+   ships.push({positions,hits:[],horizontal});
    placed=true;
   }
  });
@@ -402,8 +402,46 @@ function highlightTargets(){
  });
 }
 
-function fire(boardId,row,col){
- if(phase!=="shot")return;
+function showShipParts(boardId,ship){
+ const size=ship.positions.length;
+ const orientation=ship.horizontal?"h":"v";
+ const image=`barcos/${orientation}${size}_stage0.png`;
+
+ const cells=ship.positions.map(pos=>{
+  const [r,c]=pos.split("-").map(Number);
+  return document.querySelector(
+   `#${boardId} .water[data-row="${r}"][data-col="${c}"]`
+  );
+ });
+
+ const first=cells[0].getBoundingClientRect();
+ const last=cells[cells.length-1].getBoundingClientRect();
+
+ const horizontal=ship.horizontal;
+ const totalWidth=horizontal
+  ?last.right-first.left
+  :first.width;
+ const totalHeight=horizontal
+  ?first.height
+  :last.bottom-first.top;
+
+ cells.forEach((part,i)=>{
+  if(!ship.hits.includes(ship.positions[i]))return;
+
+  const offset=horizontal
+   ?part.getBoundingClientRect().left-first.left
+   :part.getBoundingClientRect().top-first.top;
+
+  part.textContent="";
+  part.style.setProperty("background-image",`url("${image}")`,"important");
+  part.style.setProperty("background-size",`${totalWidth}px ${totalHeight}px`,"important");
+  part.style.setProperty("background-position",horizontal?`-${offset}px 0`:`0 -${offset}px`,"important");
+  part.style.setProperty("background-repeat","no-repeat","important");
+ });
+}
+  function fire(boardId,row,col){
+
+  if(phase!=="shot")return;
  const target=currentTeam==="blue"?"red":"blue";
  if(boardId!==target)return;
 
@@ -429,6 +467,7 @@ function fire(boardId,row,col){
    ship.hits.push(key);
   }
  });
+     if(hitShip)showShipParts(boardId,hitShip);
 
  if(hitShip){
   cell.classList.add("hit");
